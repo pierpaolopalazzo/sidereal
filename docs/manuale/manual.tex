@@ -1,0 +1,250 @@
+% SIDEREAL — Manuale & Documentazione (sorgente bilingue)
+% Compila due PDF con lo switch \lang:
+%   pdflatex "\def\lang{it}\input{manual.tex}"   -> jobname manuale-it
+%   pdflatex "\def\lang{en}\input{manual.tex}"   -> jobname manuale-en
+% Vedi build.sh. Richiede due passate per indice/segnalibri.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{etoolbox}
+\providecommand{\lang}{it}
+\newif\ifEN
+\ifdefstring{\lang}{en}{\ENtrue}{\ENfalse}
+\DeclareRobustCommand{\bi}[2]{\ifEN #2\else #1\fi}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian,english]{babel}
+\usepackage{newpxtext}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm,headsep=0.7cm,footskip=1.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{framed}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{2F6A4A}
+\definecolor{accentsoft}{HTML}{EAF2ED}
+\definecolor{ink}{HTML}{14181F}
+\definecolor{inksoft}{HTML}{4A5460}
+\definecolor{line}{HTML}{C9CED6}
+\definecolor{link}{HTML}{1E5CC8}
+\definecolor{warnbg}{HTML}{FBF3E7}
+\definecolor{warnln}{HTML}{9C5626}
+
+\hypersetup{
+  colorlinks=true, linkcolor=accent, urlcolor=link, citecolor=accent,
+  pdftitle={SIDEREAL — Manuale \& Documentazione},
+  pdfauthor={SIDEREAL}, bookmarksnumbered=true, pdfstartview={FitH}
+}
+
+% Titoli in sans, colore accento
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.3em}
+
+\captionsetup{font={small},labelfont={sf,bf,color=accent},labelsep=period,skip=6pt}
+
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyhead[L]{\sffamily\small\color{inksoft}SIDEREAL}
+\fancyhead[R]{\sffamily\small\color{inksoft}\bi{Manuale}{Manual} \& \bi{Documentazione}{Documentation}}
+\fancyfoot[C]{\sffamily\small\color{inksoft}\thepage\ / \pageref{LastPage}}
+
+\newcommand{\code}[1]{{\ttfamily #1}}
+
+% Screenshot con cornice sottile + didascalia bilingue
+\newcommand{\shot}[3]{%
+  \begin{figure}[H]\centering
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+  {\color{line}\fbox{\includegraphics[width=0.97\linewidth]{img/#1}}}%
+  \caption{\bi{#2}{#3}}
+  \end{figure}}
+
+% Callout con barra laterale
+\newcommand{\note}[4]{%
+  \colorlet{shadecolor}{warnbg}%
+  \begin{leftbar}\textbf{\color{warnln}\bi{#1}{#2}}\par\smallskip \bi{#3}{#4}\end{leftbar}}
+
+\begin{document}
+\ifEN\selectlanguage{english}\else\selectlanguage{italian}\fi
+
+% ---------------- Copertina ----------------
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2.2cm}
+{\sffamily\bfseries\fontsize{15}{15}\selectfont\color{accent}%
+\bi{PROTOTIPO TRL-4}{TRL-4 PROTOTYPE}}\\[0.2cm]
+{\sffamily\small\color{inksoft}\bi{Distribuzione di eccedenze agricole}{Agricultural surplus redistribution}}\\[1.4cm]
+{\sffamily\bfseries\fontsize{52}{52}\selectfont SIDEREAL}\\[0.5cm]
+{\Large\itshape\bi{Manuale operativo \& Documentazione}{Operational Manual \& Documentation}}\\[2.2cm]
+\begin{tabular}{rl}
+\sffamily\bfseries\color{inksoft}\bi{Versione}{Version} & TRL-4 prototype\\[3pt]
+\sffamily\bfseries\color{inksoft}\bi{Licenza}{License} & Apache License 2.0\\[3pt]
+\sffamily\bfseries\color{inksoft}Stack & PHP 8.1 $\cdot$ MySQL/SQLite $\cdot$ Bootstrap 5\\[3pt]
+\sffamily\bfseries\color{inksoft}\bi{Data}{Date} & 2026\\
+\end{tabular}
+\vfill
+{\small\color{inksoft}\bi{Documento generato dal sistema in esecuzione. Tutti i dati mostrati sono inventati (nessun dato reale).}{Document generated from the running system. All data shown is invented (no real data).}}
+\end{center}
+\clearpage
+
+\tableofcontents
+\clearpage
+
+% ---------------- 1 ----------------
+\section{\bi{Panoramica}{Overview}}
+\bi{Le organizzazioni di produttori agricoli generano periodicamente \textbf{eccedenze} di prodotto fresco. SIDEREAL le riceve, le converte in \textbf{Unità Base (UB)} distribuibili, le ripartisce tra i nuclei familiari aventi diritto secondo un criterio equo basato sulla composizione per età, e ne governa la consegna in sede da parte dei volontari --- mantenendo una contabilità doppia (UB e chilogrammi) e uno storico immodificabile a fini di rendicontazione.}{Agricultural producer organisations periodically generate \textbf{surplus} fresh produce. SIDEREAL receives it, converts it into distributable \textbf{Base Units (UB)}, allocates it to eligible households through a fair, age-composition-based criterion, and governs on-site delivery by volunteers --- keeping a double accounting (units and kilograms) and an immutable history for reporting.}
+
+\bi{La catena end-to-end coperta dal prototipo è: \textbf{comunicazione AGEA} (partenza merce) $\to$ \textbf{carico} e conferma dell'Unità Base $\to$ \textbf{generazione della lista} di distribuzione $\to$ \textbf{lista odierna} e broadcast ai destinatari $\to$ \textbf{vista Volontario} con registrazione delle consegne.}{The end-to-end chain covered by the prototype is: \textbf{AGEA notice} (goods dispatch) $\to$ \textbf{load} and Base-Unit confirmation $\to$ \textbf{list generation} $\to$ \textbf{today's list} and recipient broadcast $\to$ \textbf{Volunteer view} with delivery recording.}
+
+\shot{01-dashboard}{Cruscotto: sintesi operativa (utenti, nuclei, assegnazioni, consegne) sui dati dimostrativi di scala.}{Dashboard: operational summary (users, households, allocations, deliveries) on the large demo dataset.}
+
+% ---------------- 2 ----------------
+\section{\bi{Architettura e sicurezza}{Architecture and security}}
+\bi{Applicazione web server-side essenziale, senza framework: PHP 8.1 con accesso ai dati via \textbf{PDO con query preparate}, doppio motore \textbf{MySQL o SQLite} selezionabile a caldo, interfaccia Bootstrap 5. Nessuna dipendenza applicativa di terze parti nel sorgente.}{A lean, framework-free server-side web application: PHP 8.1 with data access via \textbf{PDO prepared statements}, a hot-swappable \textbf{MySQL or SQLite} engine, and a Bootstrap 5 interface. No third-party application dependencies in the source.}
+
+\begin{table}[H]\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\bi{Linguaggio}{Language} & PHP 8.1+ \bi{(compatibile 8.1--8.3)}{(compatible 8.1--8.3)}\\
+Database & MySQL 8 / MariaDB $\cdot$ SQLite 3 --- \bi{stesso schema, commutazione da interfaccia}{same schema, switchable from the UI}\\
+Web server & Apache 2.4 (mod\_php)\\
+UI & Bootstrap 5 $\cdot$ \bi{rendering server-side}{server-side rendering}\\
+\bi{Sicurezza dati}{Data security} & PDO prepared $\cdot$ \code{password\_hash} (bcrypt) $\cdot$ \bi{RBAC per ruolo}{role-based access}\\
+\bottomrule
+\end{tabularx}\end{table}
+
+\begin{itemize}
+\item \bi{\textbf{Controllo accessi per ruolo (RBAC):} ogni pagina dichiara i ruoli ammessi; il Volontario non vede mai ISEE, date di nascita, coefficienti o stato anagrafico.}{\textbf{Role-based access (RBAC):} each page declares its allowed roles; volunteers never see means-test data, birth dates, coefficients, or registry status.}
+\item \bi{\textbf{Storico immodificabile (append-only):} consegne e ripartizioni sono registrate come eventi, mai sovrascritte --- a garanzia di rendicontabilità.}{\textbf{Immutable history (append-only):} deliveries and allocations are recorded as events, never overwritten --- ensuring accountability.}
+\item \bi{\textbf{Dati personali minimizzati:} il prototipo gira esclusivamente su dati inventati; i documenti ISEE stanno fuori dalla webroot e sono serviti solo previa autenticazione.}{\textbf{Minimised personal data:} the prototype runs only on invented data; means-test documents live outside the web root and are served only after authentication.}
+\item \bi{\textbf{Equità verificabile:} la ripartizione è una funzione pura e testata dei coefficienti per fascia d'età, non una decisione discrezionale.}{\textbf{Verifiable fairness:} allocation is a pure, tested function of age-band coefficients, not a discretionary decision.}
+\end{itemize}
+
+% ---------------- 3 ----------------
+\section{\bi{Ruoli e accessi}{Roles and access}}
+\bi{Quattro ruoli, con visibilità e poteri distinti. Il menu laterale si adatta al ruolo di chi accede.}{Four roles with distinct visibility and powers. The sidebar adapts to the signed-in role.}
+
+\begin{table}[H]\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Segreteria} & \bi{Front-office: anagrafica nuclei, carichi, generazione liste, broadcast. Il cuore operativo quotidiano.}{Front office: household registry, loads, list generation, broadcast. The daily operational core.}\\
+\textbf{\bi{Amministratore ETS}{Director (ETS)}} & \bi{Come la Segreteria, più i parametri di calcolo (coefficienti, validità ISEE) e la gestione utenti.}{As Front office, plus calculation parameters (coefficients, means-test validity) and user management.}\\
+\textbf{\bi{Volontario}{Volunteer}} & \bi{Solo la Lista Odierna: cosa consegnare, a chi, in colli fisici, e la registrazione dell'esito. Nessun dato sensibile.}{Only Today's List: what to deliver, to whom, in physical packs, and outcome recording. No sensitive data.}\\
+\textbf{\bi{Sistemista}{Sysadmin}} & \bi{Vede tutto; in più governa la connessione al database e l'installazione/ripristino dei dati.}{Sees everything; additionally governs the database connection and data install/reset.}\\
+\bottomrule
+\end{tabularx}\end{table}
+
+% ---------------- 4 ----------------
+\section{\bi{Guida operativa}{Operational guide}}
+\bi{Percorso passo-passo attraverso le schermate, nell'ordine del flusso reale. Gli account dimostrativi usano la password \code{demo1234}.}{A step-by-step walkthrough of the screens, in real workflow order. Demo accounts use the password \code{demo1234}.}
+
+\subsection{\bi{Accesso}{Sign in}}
+\bi{Autenticazione con username e password. Gli account demo (Segreteria, Amministratore, Volontario, Sistemista) sono indicati in pagina.}{Sign in with username and password. Demo accounts (Front office, Director, Volunteer, Sysadmin) are shown on the page.}
+\shot{00-login}{Schermata di accesso. In deployment è preceduta da una protezione HTTP Basic Auth.}{Sign-in screen. In deployment it sits behind an HTTP Basic Auth gate.}
+
+\subsection{\bi{Cruscotto}{Dashboard}}
+\bi{Panoramica sintetica: numeri chiave, utenti per ruolo, scorciatoie. Il promemoria invita alla manutenzione periodica degli stati ISEE.}{A concise overview: key figures, users by role, shortcuts. A reminder prompts periodic maintenance of means-test statuses.}
+\shot{01-dashboard}{Cruscotto del Sistemista sui dati di scala: 24 utenti, 6008 nuclei, 89.200 assegnazioni, 142.796 consegne.}{Sysadmin dashboard on the scale dataset: 24 users, 6{,}008 households, 89{,}200 allocations, 142{,}796 deliveries.}
+
+\subsection{\bi{Anagrafica nuclei}{Household registry}}
+\bi{Elenco dei nuclei con \textbf{ricerca} e \textbf{ordinamento} per colonna (nome, tessera, telefono, componenti, stato), impaginazione lato server e indice pagine --- regge migliaia di nuclei. A destra il form di inserimento/modifica con date di nascita e allegato ISEE. Le caselle permettono l'\textbf{eliminazione anche massiva}; i nuclei con storico di distribuzione sono protetti.}{A registry of households with per-column \textbf{search} and \textbf{sort} (name, card, phone, members, status), server-side pagination and a page index --- it scales to thousands. On the right, the add/edit form with birth dates and a means-test attachment. Checkboxes allow \textbf{bulk deletion}; households with distribution history are protected.}
+\shot{02-nuclei}{Anagrafica nuclei: stato ISEE (valido/scaduto/assente) e stato del nucleo (attivo/sospeso) sono derivati automaticamente.}{Household registry: means-test status (valid/expired/absent) and household status (active/suspended) are derived automatically.}
+
+\subsection{\bi{Parametri di calcolo}{Calculation parameters}}
+\bi{I \textbf{moltiplicatori per fascia d'età} determinano quanta merce spetta a ciascun nucleo in base alla sua composizione; la \textbf{validità ISEE} (mesi) fissa quando un ISEE scade e il nucleo passa a sospeso. Il pulsante di manutenzione ricalcola gli stati di tutti i nuclei.}{\textbf{Age-band multipliers} determine how much produce each household is due, based on its composition; the \textbf{means-test validity} (months) sets when a document expires and the household becomes suspended. The maintenance button recomputes every household's status.}
+\shot{03-coefficienti}{Coefficienti: neonati 3$\times$, bambini 2$\times$, adulti 1$\times$, anziani 1,5$\times$. Sono la base dell'equità della ripartizione.}{Coefficients: infants 3$\times$, children 2$\times$, adults 1$\times$, elderly 1.5$\times$. They are the basis of allocation fairness.}
+
+\subsection{\bi{Simula AGEA}{Simulate AGEA}}
+\bi{In produzione la comunicazione di partenza merce arriva dalla piattaforma AGEA su un webhook. Nel prototipo la si genera a mano: organizzazione produttori, prodotto, pallet, peso, granularità minima (es. mezza cassetta).}{In production the goods-dispatch notice arrives from the AGEA platform via a webhook. In the prototype it is generated by hand: producer organisation, product, pallets, weight, minimum granularity (e.g. half crate).}
+\shot{09-agea}{Simulatore AGEA: alimenta il webhook come farebbe la piattaforma reale.}{AGEA simulator: feeds the webhook exactly as the real platform would.}
+
+\subsection{\bi{Carichi}{Loads}}
+\bi{I carichi ricevuti, con prodotto, quantità, chilogrammi, stato e \textbf{definizione dell'Unità Base} (es. una cassetta = 1 UB, mezza cassetta = 1/2 UB). Da qui si conferma l'UB e si passa alla generazione della lista.}{Received loads with product, quantity, kilograms, status and the \textbf{Base-Unit definition} (e.g. one crate = 1 UB, half crate = 1/2 UB). From here the unit is confirmed and list generation begins.}
+\shot{04-carichi}{Carichi ricevuti: la colonna ``Nuclei coperti'' anticipa la portata della distribuzione.}{Received loads: the ``households covered'' column previews the reach of the distribution.}
+
+\subsection{\bi{Lista di distribuzione}{Distribution list}}
+\bi{La lista generata è \textbf{immutabile}: fotografa chi riceve cosa, con coefficiente, quota in UB, colli fisici e chilogrammi. In testa, l'anteprima del messaggio broadcast. La \textbf{doppia contabilità} UB/kg rende ogni ripartizione verificabile a posteriori.}{The generated list is \textbf{immutable}: it captures who receives what, with coefficient, unit quota, physical packs and kilograms. At the top, the broadcast message preview. The \textbf{double accounting} (units/kg) makes every allocation auditable after the fact.}
+\shot{10-lista}{Lista di distribuzione \#60 ``bloccata'': coefficiente, quota UB e conversione in colli per ciascun nucleo.}{Distribution list \#60 ``locked'': coefficient, unit quota and pack conversion for each household.}
+
+\subsection{Broadcast}
+\bi{Avviso ai destinatari tramite \textbf{liste broadcast WhatsApp} (meno costi, nessun problema di policy). I destinatari sono solo i nuclei \textbf{attivi}. Nel prototipo l'invio è simulato; l'anteprima mostra il messaggio esatto e la lista dei destinatari.}{Recipient notice via \textbf{WhatsApp broadcast lists} (lower cost, no policy issues). Recipients are only \textbf{active} households. In the prototype the send is simulated; the preview shows the exact message and the recipient list.}
+\shot{05-broadcast}{Broadcast: quando le UB sono insufficienti per tutti, la modalità ``a esaurimento / ordine di arrivo'' è segnalata esplicitamente.}{Broadcast: when units are insufficient for everyone, the ``while stocks last / first come, first served'' mode is flagged explicitly.}
+
+\subsection{\bi{Vista Volontario}{Volunteer view}}
+\bi{La schermata pensata per chi consegna in sede. In testa, in grande, le \textbf{UB residue da distribuire} e i \textbf{nuclei stimati residui}; subito sotto la \textbf{granularità} (l'unità fisica in cui si consegna). L'elenco è \textbf{ricercabile e ordinabile} per nome, tessera ed esito; ogni riga registra la consegna con un'azione atomica. Il volontario non accede ad alcun dato sensibile.}{The screen designed for on-site delivery. At the top, in large type, the \textbf{remaining units to distribute} and the \textbf{estimated remaining households}; just below, the \textbf{granularity} (the physical unit of delivery). The list is \textbf{searchable and sortable} by name, card and outcome; each row records the delivery in one atomic action. The volunteer accesses no sensitive data.}
+\shot{11-volontario}{Lista Odierna del Volontario: 3315 UB residue, 938 nuclei residui, granularità ``cassetta intera''. Menu laterale ridotto al minimo indispensabile.}{Volunteer's Today's List: 3{,}315 units left, 938 households left, ``whole crate'' granularity. The sidebar is reduced to the bare essentials.}
+
+\subsection{\bi{Utenti}{Users}}
+\bi{Creazione e modifica degli account, con ruolo e stato. L'eliminazione è protetta: non si può cancellare sé stessi, né l'ultimo Sistemista/Amministratore, né un operatore con storico di consegne (in tal caso si disattiva).}{Account creation and editing, with role and status. Deletion is guarded: you cannot delete yourself, the last Sysadmin/Director, or an operator with delivery history (in that case, deactivate).}
+\shot{06-utenti}{Gestione utenti: ricerca per username o nome; ruoli con etichette leggibili.}{User management: search by username or name; roles with readable labels.}
+
+\subsection{\bi{Database (Settings)}{Database (Settings)}}
+\bi{Solo Sistemista. Commutazione tra \textbf{MySQL e SQLite} con verifica di connessione e continuità dell'account, e creazione di un'\textbf{immagine} coerente per passare da un motore all'altro senza perdere dati.}{Sysadmin only. Switch between \textbf{MySQL and SQLite} with connection and account-continuity checks, and create a consistent \textbf{image} to move between engines without data loss.}
+\shot{07-settings}{Settings: database attivo SQLite; il salvataggio è consentito solo se l'account sistemista è presente, per evitare lockout.}{Settings: active database is SQLite; saving is allowed only if the sysadmin account exists, preventing lockout.}
+
+\subsection{\bi{Installazione dati}{Data install}}
+\bi{Solo Sistemista. Ricrea schema e dati demo con due profili: \textbf{Light} (8 nuclei, 4 utenti) o \textbf{Heavy} (circa 6000 nuclei, liste e consegne per prove di scala). Operazione distruttiva, con conferma esplicita.}{Sysadmin only. Rebuilds schema and demo data in two profiles: \textbf{Light} (8 households, 4 users) or \textbf{Heavy} (~6000 households, lists and deliveries for scale testing). A destructive operation with explicit confirmation.}
+\shot{08-install}{Installazione dati da interfaccia web: gli stessi profili disponibili anche da riga di comando.}{Web-based data install: the same profiles are also available from the command line.}
+
+% ---------------- 5 ----------------
+\section{\bi{Deployment e requisiti}{Deployment and requirements}}
+\bi{Il prototipo è installabile su un normale stack Linux/Apache. È fornito uno script di deploy idempotente e una pagina di installazione dati via web.}{The prototype installs on an ordinary Linux/Apache stack. An idempotent deploy script and a web-based data-install page are provided.}
+
+\begin{table}[H]\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\bi{Requisiti}{Requirements} & Linux $\cdot$ Apache 2.4 $\cdot$ PHP 8.1+ (\code{pdo\_sqlite} \bi{o}{or} \code{pdo\_mysql}, \code{mbstring})\\
+Database & \bi{SQLite (nessun servizio) oppure MySQL/MariaDB}{SQLite (no service) or MySQL/MariaDB}\\
+\bi{Installazione dati}{Data install} & \code{install.php light\textbar heavy} --- \bi{CLI o pagina web}{CLI or web page}\\
+\bi{Protezione perimetrale}{Perimeter protection} & HTTP Basic Auth (\code{.htaccess}) \bi{davanti al login applicativo}{in front of the application login}\\
+\bottomrule
+\end{tabularx}\end{table}
+
+\note{Nota per il deployment}{Deployment note}{La protezione Basic Auth su HTTP semplice trasmette le credenziali in forma non cifrata: adeguata per un ambiente di prova, ma per l'esercizio va posta dietro HTTPS. I dati sensibili (ISEE) risiedono fuori dalla webroot.}{Basic Auth over plain HTTP transmits credentials unencrypted: adequate for a test environment, but production use must sit behind HTTPS. Sensitive data (means-test files) live outside the web root.}
+
+% ---------------- 6 ----------------
+\section{\bi{Licenza}{License}}
+\bi{SIDEREAL è rilasciato sotto \textbf{Apache License 2.0}, una licenza open source permissiva approvata dalla Open Source Initiative. Consente uso, modifica e ridistribuzione --- anche in contesti pubblici e di riuso --- con concessione esplicita dei diritti di brevetto e obbligo di conservare attribuzioni e avvisi. Il testo integrale è nel file \code{LICENSE}; le attribuzioni nel file \code{NOTICE}.}{SIDEREAL is released under the \textbf{Apache License 2.0}, a permissive OSI-approved open-source licence. It permits use, modification and redistribution --- including in public-sector and reuse contexts --- with an explicit patent grant and the duty to preserve attributions and notices. The full text is in the \code{LICENSE} file; attributions in \code{NOTICE}.}
+
+\begin{itemize}
+\item \bi{\textbf{Uso e riuso liberi} per enti pubblici, del terzo settore e privati, senza royalty.}{\textbf{Free use and reuse} for public bodies, the third sector and private parties, royalty-free.}
+\item \bi{\textbf{Concessione di brevetto} esplicita da parte dei contributori.}{\textbf{Explicit patent grant} from contributors.}
+\item \bi{\textbf{Conservazione degli avvisi:} chi ridistribuisce deve mantenere copyright e \code{NOTICE}.}{\textbf{Notice preservation:} redistributors must keep copyright and the \code{NOTICE}.}
+\end{itemize}
+
+\subsection*{\bi{Componenti di terze parti}{Third-party components}}
+\begin{table}[H]\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Bootstrap 5 & MIT License\\
+PHP 8.1+ & PHP License v3.01\\
+Apache HTTP Server & Apache License 2.0\\
+SQLite & \bi{Pubblico dominio}{Public Domain}\\
+MySQL / MariaDB & GPLv2 \bi{(usati come servizio, non ridistribuiti)}{(used as a service, not redistributed)}\\
+\bottomrule
+\end{tabularx}\end{table}
+
+% ---------------- 7 ----------------
+\section{\bi{Glossario}{Glossary}}
+\begin{description}[leftmargin=0pt,style=nextline,itemsep=4pt]
+\item[UB --- \bi{Unità Base}{Base Unit}] \bi{Unità astratta e divisibile in cui si misura e ripartisce la merce (es. 1 cassetta = 1 UB, mezza cassetta = 1/2 UB). Rende confrontabili prodotti diversi.}{The abstract, divisible unit in which produce is measured and allocated (e.g. 1 crate = 1 UB, half crate = 1/2 UB). It makes different products comparable.}
+\item[ISEE] \bi{Indicatore della Situazione Economica Equivalente: attesta la condizione economica del nucleo. In SIDEREAL determina se un nucleo è attivo (ISEE presente e non scaduto) o sospeso.}{Italy's equivalent economic-situation indicator: it attests a household's economic condition. In SIDEREAL it determines whether a household is active (means-test present and unexpired) or suspended.}
+\item[\bi{Nucleo}{Household}] \bi{Il nucleo familiare beneficiario, identificato da una tessera e descritto dalle date di nascita dei componenti (da cui il coefficiente).}{The beneficiary household, identified by a card and described by its members' birth dates (from which the coefficient derives).}
+\item[AGEA] \bi{Agenzia per le Erogazioni in Agricoltura: nel modello, la fonte della comunicazione di partenza merce.}{Italy's agency for agricultural payments: in the model, the source of the goods-dispatch notice.}
+\item[OP --- \bi{Organizzazione di Produttori}{Producer Organisation}] \bi{Il soggetto agricolo che conferisce l'eccedenza.}{The agricultural body that supplies the surplus.}
+\item[TRL-4] \bi{Technology Readiness Level 4: tecnologia validata in laboratorio/ambiente controllato. Inquadra SIDEREAL come prototipo funzionante, non come prodotto in esercizio.}{Technology Readiness Level 4: technology validated in a lab/controlled environment. It frames SIDEREAL as a working prototype, not a production product.}
+\end{description}
+
+\end{document}

@@ -1,0 +1,14 @@
+/resources/config.local.php
+.env
+.env.*
+!.env.example
+*.local.md
+/storage/*
+!/storage/.gitkeep
+/public/assets/vendor/*
+!/public/assets/vendor/.gitkeep
+*.log
+/deploy/sidereal_app.tar.gz
+/docs/manuale/*.aux
+/docs/manuale/*.out
+/docs/manuale/*.toc

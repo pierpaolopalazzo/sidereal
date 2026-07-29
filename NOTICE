@@ -1,0 +1,25 @@
+SIDEREAL — Sistema di distribuzione di eccedenze agricole (prototipo TRL-4)
+Copyright 2026 SIDEREAL contributors
+
+Questo prodotto è rilasciato sotto Apache License 2.0 (vedi il file LICENSE).
+
+This product is licensed under the Apache License 2.0 (see the LICENSE file).
+
+------------------------------------------------------------------------------
+Componenti di terze parti / Third-party components
+------------------------------------------------------------------------------
+
+Il software applicativo SIDEREAL non incorpora codice di terze parti nel
+proprio sorgente PHP. A runtime si appoggia ai seguenti componenti, ciascuno
+con la propria licenza (non modificata e non ridistribuita in questo repository,
+salvo dove indicato):
+
+- Bootstrap 5 (CSS/JS)  — MIT License — https://getbootstrap.com
+    File inclusi: public/assets/bootstrap.min.css, bootstrap.bundle.min.js
+- PHP 8.1+              — PHP License v3.01 — https://www.php.net/license
+- Apache HTTP Server    — Apache License 2.0 — https://httpd.apache.org
+- MySQL / MariaDB       — GPLv2 (MySQL) / GPLv2 (MariaDB) — uso come servizio, non ridistribuito
+- SQLite                — Public Domain — https://www.sqlite.org/copyright.html
+
+I marchi citati appartengono ai rispettivi titolari.
+Trademarks are property of their respective owners.
